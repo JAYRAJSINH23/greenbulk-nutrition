@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | GreenBulk Nutrition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav id="navbar" class="scrolled">
+        <div class="logo">Green<span>Bulk</span></div>
+        <div style="display: flex; gap: 30px; align-items: center;">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="shop.html" class="nav-link">Shop</a>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>System_Login</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Terminal_User (Email)</label>
+                    <input type="email" id="email" placeholder="user@identity.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Access_Key (Password)</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-elite" style="width: 100%;">Authorize</button>
+            </form>
+            <p style="text-align: center; margin-top: 30px; color: var(--text-dim); font-size: 0.8rem;">
+                New identity? <a href="register.html" style="color: var(--primary); text-decoration: none;">Initialize Registration</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const data = await apiCall('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+                if (data.success) {
+                    localStorage.setItem('gb_user', JSON.stringify(data.data.user));
+                    localStorage.setItem('gb_token', data.data.token);
+                    window.location.href = 'index.html';
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

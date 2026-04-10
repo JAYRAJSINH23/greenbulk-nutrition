@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard – GreenBulk Nutrition</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+<div id="page-loader"><div class="loader-ring"></div></div>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-brand"><div class="brand-icon"><i class="fas fa-leaf"></i></div> GreenBulk</a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html" class="nav-link">Home</a></li>
+      <li><a href="../shop.html" class="nav-link">Shop</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="../cart.html" class="icon-btn" style="position:relative">
+        <i class="fas fa-shopping-cart"></i><span class="cart-count" style="display:none">0</span>
+      </a>
+      <button onclick="Auth.logout()" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+</nav>
+
+<section class="section-padding">
+  <div class="container">
+    <div class="panel-layout">
+      <!-- Sidebar -->
+      <aside class="panel-sidebar">
+        <div class="panel-profile">
+          <div class="panel-avatar" id="user-avatar">R</div>
+          <div class="panel-name" id="user-name">Loading...</div>
+          <div class="panel-email" id="user-email">...</div>
+        </div>
+        <nav class="panel-nav">
+          <a href="dashboard.html" class="panel-nav-link active"><i class="fas fa-home"></i> Dashboard</a>
+          <a href="orders.html" class="panel-nav-link"><i class="fas fa-box"></i> My Orders</a>
+          <a href="wishlist.html" class="panel-nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+          <a href="profile.html" class="panel-nav-link"><i class="fas fa-user-edit"></i> Profile Settings</a>
+          <a href="../shop.html" class="panel-nav-link"><i class="fas fa-shopping-bag"></i> Browse Products</a>
+          <hr style="border:none;border-top:1px solid var(--gray-200);margin:10px 0;" />
+          <button onclick="Auth.logout()" class="panel-nav-link" style="width:100%;text-align:left;background:none;border:none;color:var(--danger);cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </nav>
+      </aside>
+
+      <!-- Content -->
+      <div>
+        <div class="panel-content">
+          <div class="panel-header">
+            <h2>👋 Welcome back, <span id="welcome-name">User</span>!</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">Here's what's happening with your account.</p>
+          </div>
+
+          <!-- Stats -->
+          <div class="stat-cards mb-3">
+            <div class="stat-card">
+              <div class="stat-number" id="total-orders">0</div>
+              <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="stat-card" style="background:#FFF3E0;">
+              <div class="stat-number" style="color:#E65100;" id="pending-orders">0</div>
+              <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card" style="background:#E3F2FD;">
+              <div class="stat-number" style="color:#1976D2;" id="wishlist-count">0</div>
+              <div class="stat-label">Wishlist Items</div>
+            </div>
+            <div class="stat-card" style="background:#F3E5F5;">
+              <div class="stat-number" style="color:#7B1FA2;" id="total-spent">₹0</div>
+              <div class="stat-label">Total Spent</div>
+            </div>
+          </div>
+
+          <!-- Recent Orders -->
+          <div style="margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h3 style="font-size:1.05rem;font-weight:700;">Recent Orders</h3>
+              <a href="orders.html" style="font-size:0.85rem;color:var(--primary);font-weight:600;">View All →</a>
+            </div>
+            <div id="recent-orders">
+              <div class="order-card">
+                <div class="order-header">
+                  <div><div class="order-id">#GBN00123</div><div style="font-size:0.8rem;color:var(--text-muted);">April 3, 2025</div></div>
+                  <span class="badge badge-green">Delivered</span>
+                </div>
+                <div style="font-size:0.9rem;color:var(--text-muted);">Whey Gold Protein × 1, BCAA Tropical × 1</div>
+                <div style="display:flex;justify-content:space-between;margin-top:10px;">
+                  <span style="font-weight:700;">₹3,598</span>
+                  <a href="../product.html" class="btn btn-outline btn-sm">Reorder</a>
+                </div>
+              </div>
+              <div class="order-card">
+                <div class="order-header">
+                  <div><div class="order-id">#GBN00098</div><div style="font-size:0.8rem;color:var(--text-muted);">March 22, 2025</div></div>
+                  <span class="badge badge-orange">Shipped</span>
+                </div>
+                <div style="font-size:0.9rem;color:var(--text-muted);">Pre-Workout Extreme × 2</div>
+                <div style="display:flex;justify-content:space-between;margin-top:10px;">
+                  <span style="font-weight:700;">₹3,398</span>
+                  <a href="orders.html" class="btn btn-outline btn-sm">Track</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wishlist Preview -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h3 style="font-size:1.05rem;font-weight:700;">💚 From Your Wishlist</h3>
+              <a href="wishlist.html" style="font-size:0.85rem;color:var(--primary);font-weight:600;">View All →</a>
+            </div>
+            <div id="wishlist-preview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;"></div>
+          </div>
+        </div>
+
+        <!-- Promo Banner -->
+        <div style="background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:var(--border-radius-lg);padding:24px;margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;color:white;font-size:1.1rem;margin-bottom:4px;">🎁 Exclusive Member Offer</div>
+            <div style="color:rgba(255,255,255,0.85);font-size:0.9rem;">Use code <strong>MEMBER15</strong> for 15% off your next order!</div>
+          </div>
+          <a href="../shop.html" class="btn" style="background:white;color:var(--primary-dark);">Shop Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="../js/main.js"></script>
+<script>
+// Redirect if not logged in
+if (!Auth.isLoggedIn()) window.location.href = '../login.html';
+
+const user = Auth.getUser();
+if (user) {
+  document.getElementById('user-avatar').textContent = user.name ? user.name[0].toUpperCase() : 'U';
+  document.getElementById('user-name').textContent = user.name || 'User';
+  document.getElementById('user-email').textContent = user.email || '';
+  document.getElementById('welcome-name').textContent = user.name?.split(' ')[0] || 'User';
+}
+
+// Load stats
+const orders = JSON.parse(localStorage.getItem('gb_orders') || '[]');
+document.getElementById('total-orders').textContent = orders.length || 2;
+document.getElementById('pending-orders').textContent = orders.filter(o => o.status === 'pending').length || 1;
+document.getElementById('wishlist-count').textContent = Wishlist.count();
+document.getElementById('total-spent').textContent = '₹6,996';
+
+// Wishlist preview
+const wItems = Wishlist.items.slice(0, 4);
+const previewEl = document.getElementById('wishlist-preview');
+if (wItems.length > 0) {
+  previewEl.innerHTML = wItems.map(w => `
+    <a href="../product.html?id=${w.id}" style="text-decoration:none;">
+      <div style="background:white;border-radius:12px;overflow:hidden;box-shadow:var(--shadow-card);transition:var(--transition);" class="card">
+        <img src="${w.image}" style="width:100%;height:120px;object-fit:cover;" alt="${w.name}" />
+        <div style="padding:10px;">
+          <div style="font-size:0.82rem;font-weight:600;line-height:1.3;">${w.name}</div>
+          <div style="font-weight:800;color:var(--primary-dark);font-size:0.95rem;margin-top:4px;">₹${w.price?.toLocaleString()}</div>
+        </div>
+      </div>
+    </a>`).join('');
+} else {
+  previewEl.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No wishlist items yet. <a href="../shop.html" style="color:var(--primary)">Start browsing →</a></p>';
+}
+</script>
+</body>
+</html>

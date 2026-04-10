@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders – GreenBulk Nutrition</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .order-status-bar { display: flex; align-items: center; gap: 0; margin: 16px 0; padding: 16px; background: var(--off-white); border-radius: 12px; overflow-x: auto; }
+    .status-step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 80px; }
+    .status-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+    .status-dot.done { background: var(--primary); color: white; }
+    .status-dot.current { background: var(--primary-light); border: 2px solid var(--primary); color: var(--primary); }
+    .status-dot.pending { background: var(--gray-200); color: var(--gray-500); }
+    .status-label { font-size: 0.72rem; text-align: center; color: var(--text-muted); }
+    .status-line { flex: 1; height: 2px; background: var(--gray-200); margin: 0 4px; align-self: center; min-width: 20px; }
+    .status-line.done { background: var(--primary); }
+    .tab-filter { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-filter-btn { padding: 7px 18px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; border: 1.5px solid var(--gray-300); background: white; cursor: pointer; transition: var(--transition); }
+    .tab-filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+  </style>
+</head>
+<body>
+<div id="page-loader"><div class="loader-ring"></div></div>
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-brand"><div class="brand-icon"><i class="fas fa-leaf"></i></div> GreenBulk</a>
+    <div class="navbar-actions">
+      <a href="../cart.html" class="icon-btn" style="position:relative">
+        <i class="fas fa-shopping-cart"></i><span class="cart-count" style="display:none">0</span>
+      </a>
+      <button onclick="Auth.logout()" class="btn btn-outline btn-sm">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<section class="section-padding">
+  <div class="container">
+    <div class="panel-layout">
+      <aside class="panel-sidebar">
+        <div class="panel-profile">
+          <div class="panel-avatar" id="user-avatar">U</div>
+          <div class="panel-name" id="user-name">User</div>
+          <div class="panel-email" id="user-email"></div>
+        </div>
+        <nav class="panel-nav">
+          <a href="dashboard.html" class="panel-nav-link"><i class="fas fa-home"></i> Dashboard</a>
+          <a href="orders.html" class="panel-nav-link active"><i class="fas fa-box"></i> My Orders</a>
+          <a href="wishlist.html" class="panel-nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+          <a href="profile.html" class="panel-nav-link"><i class="fas fa-user-edit"></i> Profile Settings</a>
+          <a href="../shop.html" class="panel-nav-link"><i class="fas fa-shopping-bag"></i> Browse Products</a>
+          <hr style="border:none;border-top:1px solid var(--gray-200);margin:10px 0;" />
+          <button onclick="Auth.logout()" class="panel-nav-link" style="width:100%;text-align:left;background:none;border:none;color:var(--danger);cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </nav>
+      </aside>
+
+      <div>
+        <div class="panel-content">
+          <div class="panel-header">
+            <h2>My Orders</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">Track and manage all your orders</p>
+          </div>
+
+          <div class="tab-filter">
+            <button class="tab-filter-btn active" onclick="filterOrders('all', this)">All Orders</button>
+            <button class="tab-filter-btn" onclick="filterOrders('delivered', this)">Delivered</button>
+            <button class="tab-filter-btn" onclick="filterOrders('shipped', this)">Shipped</button>
+            <button class="tab-filter-btn" onclick="filterOrders('pending', this)">Pending</button>
+            <button class="tab-filter-btn" onclick="filterOrders('cancelled', this)">Cancelled</button>
+          </div>
+
+          <div id="orders-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="../js/main.js"></script>
+<script>
+if (!Auth.isLoggedIn()) window.location.href = '../login.html';
+const user = Auth.getUser();
+if (user) {
+  document.getElementById('user-avatar').textContent = user.name?.[0] || 'U';
+  document.getElementById('user-name').textContent = user.name || 'User';
+  document.getElementById('user-email').textContent = user.email || '';
+}
+
+// Sample orders – in production, fetch from API
+const ORDERS = [
+  { id:'#GBN00123', date:'April 3, 2025', items:[{name:'Whey Gold Protein – Chocolate',qty:1,price:2299,img:'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=100&h=100&fit=crop'},{name:'BCAA Tropical Blast',qty:1,price:1299,img:'https://images.unsplash.com/photo-1544717305-2782549b5136?w=100&h=100&fit=crop'}], total:3598, status:'delivered', tracking:'DTDC123456789' },
+  { id:'#GBN00098', date:'March 22, 2025', items:[{name:'Pre-Workout Extreme Burst',qty:2,price:3398,img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=100&h=100&fit=crop'}], total:3398, status:'shipped', tracking:'BLUE987654321' },
+  { id:'#GBN00067', date:'Feb 14, 2025', items:[{name:'Creatine Monohydrate Pure',qty:2,price:1598,img:'https://images.unsplash.com/photo-1579722821273-0f6c1d44362f?w=100&h=100&fit=crop'}], total:1598, status:'delivered', tracking:'ECOM112233445' },
+  { id:'#GBN00045', date:'Jan 5, 2025', items:[{name:'Mass Gainer XXL – Vanilla',qty:1,price:2999,img:'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=100&h=100&fit=crop'}], total:2999, status:'cancelled', tracking:'' }
+];
+
+const statusConfig = {
+  delivered: { label:'Delivered', class:'badge-green', steps:4 },
+  shipped: { label:'Shipped', class:'badge-orange', steps:3 },
+  pending: { label:'Pending', class:'', steps:1 },
+  cancelled: { label:'Cancelled', class:'badge-red', steps:0 }
+};
+
+function renderOrders(filter = 'all') {
+  const list = filter === 'all' ? ORDERS : ORDERS.filter(o => o.status === filter);
+  const el = document.getElementById('orders-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">No orders found</div><a href="../shop.html" class="btn btn-primary mt-2">Start Shopping</a></div>`;
+    return;
+  }
+
+  const steps = ['Order Placed','Processing','Shipped','Delivered'];
+  el.innerHTML = list.map(order => {
+    const cfg = statusConfig[order.status];
+    const stepCount = cfg.steps;
+    return `
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <div class="order-id">${order.id}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">${order.date}</div>
+        </div>
+        <span class="badge ${cfg.class}">${cfg.label}</span>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        ${order.items.map(i => `
+          <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:200px;">
+            <img src="${i.img}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;" />
+            <div>
+              <div style="font-size:0.88rem;font-weight:600;">${i.name}</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Qty: ${i.qty}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      ${order.status !== 'cancelled' ? `
+      <div class="order-status-bar">
+        ${steps.map((s, i) => `
+          <div class="status-step">
+            <div class="status-dot ${i < stepCount ? 'done' : i === stepCount ? 'current' : 'pending'}">${i < stepCount ? '✓' : i+1}</div>
+            <div class="status-label">${s}</div>
+          </div>
+          ${i < steps.length - 1 ? `<div class="status-line ${i < stepCount - 1 ? 'done' : ''}"></div>` : ''}
+        `).join('')}
+      </div>` : ''}
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--gray-200);">
+        <div style="font-weight:800;font-size:1.1rem;color:var(--primary-dark);">₹${order.total.toLocaleString()}</div>
+        <div style="display:flex;gap:8px;">
+          ${order.tracking ? `<a href="#" class="btn btn-outline btn-sm" onclick="showToast('Tracking: ${order.tracking}','info');return false;"><i class="fas fa-truck"></i> Track</a>` : ''}
+          <button class="btn btn-outline btn-sm" onclick="showToast('Reorder added to cart!')"><i class="fas fa-redo"></i> Reorder</button>
+          ${order.status === 'delivered' ? `<button class="btn btn-sm" style="background:var(--primary-light);color:var(--primary-dark);" onclick="showToast('Review submitted! ⭐')"><i class="fas fa-star"></i> Review</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterOrders(status, btn) {
+  document.querySelectorAll('.tab-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOrders(status);
+}
+
+renderOrders();
+</script>
+</body>
+</html>

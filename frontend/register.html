@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | GreenBulk Nutrition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav id="navbar" class="scrolled">
+        <div class="logo">Green<span>Bulk</span></div>
+        <div style="display: flex; gap: 30px; align-items: center;">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="shop.html" class="nav-link">Shop</a>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>Identity_Registration</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label>Full_Name</label>
+                    <input type="text" id="name" placeholder="Agent Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email_Identity</label>
+                    <input type="email" id="email" placeholder="user@identity.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Access_Key (Password)</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-elite" style="width: 100%;">Create Identity</button>
+            </form>
+            <p style="text-align: center; margin-top: 30px; color: var(--text-dim); font-size: 0.8rem;">
+                Already verified? <a href="login.html" style="color: var(--primary); text-decoration: none;">Authorize Existing</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const data = await apiCall('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, email, password })
+                });
+                if (data.success) {
+                    localStorage.setItem('gb_user', JSON.stringify(data.data.user));
+                    localStorage.setItem('gb_token', data.data.token);
+                    showToast('Identity created. Welcome to GreenBulk.');
+                    setTimeout(() => window.location.href = 'index.html', 1500);
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

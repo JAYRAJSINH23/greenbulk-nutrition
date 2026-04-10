@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | GreenBulk Nutrition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav id="navbar" class="scrolled">
+        <div class="logo">Green<span>Bulk</span></div>
+        <div style="display: flex; gap: 30px; align-items: center;">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="cart.html" class="nav-link">Return_To_Cart</a>
+        </div>
+    </nav>
+
+    <header class="page-header" style="height: 25vh; display: flex; align-items: center; padding: 0 5%; background: #080808; border-bottom: 1px solid var(--glass-border);">
+        <div class="header-content">
+            <p style="color: var(--primary); font-family: monospace;">// TRANSACTION_SECURED: END_TO_END_ENCRYPTION</p>
+            <h1 style="font-size: 2.5rem; font-weight: 800;">Secure Checkout</h1>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container">
+            <div class="cart-layout">
+                <div class="checkout-forms">
+                    <div class="auth-card" style="max-width: none; margin-bottom: 30px;">
+                        <h3 style="margin-bottom: 20px; font-size: 1.2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;">Shipping_Data</h3>
+                        <form id="shipping-form">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div class="form-group"><label>First_Name</label><input type="text" required></div>
+                                <div class="form-group"><label>Last_Name</label><input type="text" required></div>
+                            </div>
+                            <div class="form-group"><label>Email_Address</label><input type="email" required></div>
+                            <div class="form-group"><label>Full_Address</label><input type="text" required></div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                                <div class="form-group"><label>City</label><input type="text" required></div>
+                                <div class="form-group"><label>State</label><input type="text" required></div>
+                                <div class="form-group"><label>Pincode</label><input type="text" required></div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="auth-card" style="max-width: none;">
+                        <h3 style="margin-bottom: 20px; font-size: 1.2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;">Payment_Protocol</h3>
+                        <div style="padding: 20px; border: 1px solid var(--primary); background: var(--bg-card); display: flex; align-items: center; gap: 15px; cursor: pointer;">
+                            <i class="fa-solid fa-credit-card" style="color: var(--primary); font-size: 1.5rem;"></i>
+                            <div>
+                                <h4 style="font-size: 1rem;">Razorpay_Gate</h4>
+                                <p style="font-size: 0.7rem; color: var(--text-dim);">Cards, UPI, NetBanking</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cart-summary-box">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 30px;">Transaction_Summary</h2>
+                    <div id="checkout-items"></div>
+                    <div class="summary-total" id="final-total">₹0</div>
+                    <button class="btn-elite" style="width: 100%; margin-top: 30px;" id="complete-btn" onclick="processPayment()">Initialize_Payment</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="padding: 50px 5%; border-top: 1px solid var(--glass-border); text-align: center;">
+        <div class="logo">Green<span>Bulk</span></div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        function renderCheckout() {
+            const items = Cart.items;
+            const subtotal = Cart.getTotal();
+            document.getElementById('checkout-items').innerHTML = items.map(i => `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.8rem; color: var(--text-dim);">
+                    <span>${i.name} (x${i.qty})</span>
+                    <span>₹${(i.price * i.qty).toLocaleString()}</span>
+                </div>
+            `).join('');
+            document.getElementById('final-total').innerText = '₹' + subtotal.toLocaleString();
+        }
+
+        function processPayment() {
+            const btn = document.getElementById('complete-btn');
+            btn.innerText = 'PROCESSING_PAYMENT...';
+            btn.disabled = true;
+            setTimeout(() => {
+                showToast('Payment Successful! Order Confirmed.');
+                Cart.clear();
+                setTimeout(() => window.location.href = 'index.html', 1500);
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCheckout);
+    </script>
+</body>
+</html>

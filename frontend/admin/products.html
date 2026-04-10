@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products – Admin | GreenBulk</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>body { background: #F0F4F0; } .stock-pill { padding: 3px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; } .stock-in { background:#E8F5E9;color:#2E7D32;} .stock-low{background:#FFF3E0;color:#E65100;} .stock-out{background:#FFEBEE;color:#C62828;}</style>
+</head>
+<body>
+<div id="page-loader"><div class="loader-ring"></div></div>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-header"><div class="admin-brand"><div class="admin-brand-icon"><i class="fas fa-leaf"></i></div><div class="admin-brand-name">GreenBulk</div></div></div>
+    <nav class="admin-nav">
+      <div class="admin-nav-section">Main</div>
+      <a href="dashboard.html" class="admin-nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="analytics.html" class="admin-nav-link"><i class="fas fa-chart-line"></i> Analytics</a>
+      <div class="admin-nav-section">Catalogue</div>
+      <a href="products.html" class="admin-nav-link active"><i class="fas fa-box-open"></i> Products</a>
+      <a href="add-product.html" class="admin-nav-link"><i class="fas fa-plus-circle"></i> Add Product</a>
+      <div class="admin-nav-section">Operations</div>
+      <a href="orders.html" class="admin-nav-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <a href="users.html" class="admin-nav-link"><i class="fas fa-users"></i> Users</a>
+      <div class="admin-nav-section">Account</div>
+      <a href="../index.html" class="admin-nav-link"><i class="fas fa-external-link-alt"></i> View Site</a>
+      <button onclick="Auth.logout()" class="admin-nav-link" style="width:100%;text-align:left;background:none;border:none;color:rgba(244,67,54,0.8);cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="font-weight:600;">Products Management</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="search-bar"><i class="fas fa-search"></i><input id="prod-search" placeholder="Search products..." oninput="filterTable()" /></div>
+        <a href="add-product.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Product</a>
+      </div>
+    </div>
+
+    <div class="admin-page">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+        <div>
+          <div class="admin-page-title">Products</div>
+          <div style="color:var(--text-muted);font-size:0.88rem;" id="prod-count">Loading...</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <select id="cat-filter" class="sort-select" onchange="filterTable()">
+            <option value="">All Categories</option>
+            <option>whey</option><option>mass</option><option>creatine</option>
+            <option>preworkout</option><option>bcaa</option><option>vitamins</option><option>fatburner</option>
+          </select>
+          <select id="stock-filter" class="sort-select" onchange="filterTable()">
+            <option value="">All Stock</option>
+            <option value="in">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="background:white;border-radius:var(--border-radius-lg);box-shadow:var(--shadow-card);overflow:auto;">
+        <table class="data-table" id="product-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="select-all" onchange="toggleAll(this)" /></th>
+              <th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th><th>Sales</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="product-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px;">
+        <div id="selected-info" style="font-size:0.9rem;color:var(--text-muted);"></div>
+        <div style="display:flex;gap:8px;" id="bulk-actions" style="display:none">
+          <button class="btn btn-sm btn-danger" onclick="bulkDelete()"><i class="fas fa-trash"></i> Delete Selected</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div id="delete-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:20px;padding:32px;max-width:380px;width:90%;text-align:center;">
+    <div style="font-size:2.5rem;margin-bottom:12px;">🗑️</div>
+    <div style="font-weight:700;font-size:1.1rem;margin-bottom:8px;">Delete Product?</div>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px;">This action cannot be undone. The product will be permanently removed.</p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+if (!Auth.isAdmin()) window.location.href = '../login.html';
+
+// Sample products – in production, fetch from /api/products
+let ADMIN_PRODUCTS = [
+  { id:1, name:'Whey Gold Protein – Chocolate', category:'whey', price:2299, stock:142, rating:4.8, sales:1248, img:'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=60&h=60&fit=crop' },
+  { id:2, name:'Pre-Workout Extreme Burst', category:'preworkout', price:1699, stock:87, rating:4.7, sales:892, img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=60&h=60&fit=crop' },
+  { id:3, name:'Mass Gainer XXL – Vanilla', category:'mass', price:2999, stock:12, rating:4.6, sales:634, img:'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=60&h=60&fit=crop' },
+  { id:4, name:'Creatine Monohydrate Pure', category:'creatine', price:799, stock:0, rating:4.9, sales:2104, img:'https://images.unsplash.com/photo-1579722821273-0f6c1d44362f?w=60&h=60&fit=crop' },
+  { id:5, name:'BCAA Tropical Blast', category:'bcaa', price:1299, stock:56, rating:4.5, sales:456, img:'https://images.unsplash.com/photo-1544717305-2782549b5136?w=60&h=60&fit=crop' },
+  { id:6, name:'Multivitamin Elite', category:'vitamins', price:599, stock:200, rating:4.7, sales:987, img:'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=60&h=60&fit=crop' }
+];
+
+let deleteTarget = null;
+
+function stockClass(s) { return s === 0 ? 'stock-out' : s < 20 ? 'stock-low' : 'stock-in'; }
+function stockLabel(s) { return s === 0 ? 'Out of Stock' : s < 20 ? 'Low Stock' : 'In Stock'; }
+
+function renderTable(products) {
+  document.getElementById('prod-count').textContent = `${products.length} products total`;
+  document.getElementById('product-tbody').innerHTML = products.map(p => `
+    <tr>
+      <td><input type="checkbox" class="row-check" data-id="${p.id}" onchange="updateSelected()" /></td>
+      <td>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <img src="${p.img}" class="product-thumb" alt="${p.name}" />
+          <div>
+            <div style="font-weight:600;font-size:0.88rem;">${p.name}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">ID: #${p.id}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-green">${p.category}</span></td>
+      <td style="font-weight:700;">₹${p.price.toLocaleString()}</td>
+      <td><span class="stock-pill ${stockClass(p.stock)}">${stockLabel(p.stock)} (${p.stock})</span></td>
+      <td>⭐ ${p.rating}</td>
+      <td>${p.sales.toLocaleString()}</td>
+      <td>
+        <div class="table-actions">
+          <a href="add-product.html?id=${p.id}" class="table-btn table-btn-edit" title="Edit"><i class="fas fa-edit"></i></a>
+          <button class="table-btn table-btn-delete" title="Delete" onclick="openDeleteModal(${p.id})"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterTable() {
+  const q = document.getElementById('prod-search').value.toLowerCase();
+  const cat = document.getElementById('cat-filter').value;
+  const stock = document.getElementById('stock-filter').value;
+  renderTable(ADMIN_PRODUCTS.filter(p => {
+    const matchQ = !q || p.name.toLowerCase().includes(q);
+    const matchCat = !cat || p.category === cat;
+    const matchStock = !stock || (stock === 'in' && p.stock >= 20) || (stock === 'low' && p.stock > 0 && p.stock < 20) || (stock === 'out' && p.stock === 0);
+    return matchQ && matchCat && matchStock;
+  }));
+}
+
+function openDeleteModal(id) { deleteTarget = id; document.getElementById('delete-modal').style.display = 'flex'; }
+function closeModal() { document.getElementById('delete-modal').style.display = 'none'; deleteTarget = null; }
+function confirmDelete() {
+  ADMIN_PRODUCTS = ADMIN_PRODUCTS.filter(p => p.id !== deleteTarget);
+  closeModal(); renderTable(ADMIN_PRODUCTS);
+  showToast('Product deleted', 'error');
+}
+
+function toggleAll(cb) { document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked); updateSelected(); }
+function updateSelected() {
+  const sel = document.querySelectorAll('.row-check:checked').length;
+  document.getElementById('selected-info').textContent = sel > 0 ? `${sel} selected` : '';
+  document.getElementById('bulk-actions').style.display = sel > 0 ? 'flex' : 'none';
+}
+function bulkDelete() {
+  const ids = [...document.querySelectorAll('.row-check:checked')].map(c => parseInt(c.dataset.id));
+  ADMIN_PRODUCTS = ADMIN_PRODUCTS.filter(p => !ids.includes(p.id));
+  renderTable(ADMIN_PRODUCTS); showToast(`${ids.length} products deleted`, 'error');
+}
+
+renderTable(ADMIN_PRODUCTS);
+</script>
+</body>
+</html>

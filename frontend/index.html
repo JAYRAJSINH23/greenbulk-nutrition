@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenBulk Nutrition | Premium Fitness Supplements</title>
+    <meta name="description" content="High-performance performance nutrition for elite athletes.">
+    
+    <!-- Icons & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+    <!-- 🧪 Terminal Intro -->
+    <div id="gravity-loader">
+        <div class="terminal-text" id="loader-status">> INITIALIZING GREENBULK_SYSTEM...</div>
+        <div style="width: 200px; height: 2px; background: #111; margin-top: 10px; position: relative; overflow: hidden;">
+            <div id="loader-bar" style="position: absolute; left: 0; width: 0%; height: 100%; background: var(--primary);"></div>
+        </div>
+    </div>
+
+    <nav id="navbar">
+        <div class="logo">Green<span>Bulk</span></div>
+        <div style="display: flex; gap: 30px; align-items: center;">
+            <a href="#shop" style="color: white; text-decoration: none; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Explore Products</a>
+            <div style="position: relative;">
+                <i class="fa-solid fa-cart-shopping" style="color: var(--primary); font-size: 1.2rem;"></i>
+                <span id="cart-count" style="position: absolute; top: -10px; right: -10px; background: white; color: black; font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 50%;">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>
+                <span class="reveal"><span>UNCOMPROMISED</span></span>
+                <span class="reveal"><span class="text-outline">PERFORMANCE.</span></span>
+            </h1>
+            <div class="hero-description">
+                GreenBulk Nutrition represents the apex of supplement science. Pure isolate, micronized recovery, and extreme focus formulas designed for the 1%.
+            </div>
+            <div class="hero-actions">
+                <a href="#shop" class="btn-elite">Explore Collection</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img src="assets/images/hero.png" alt="Supplement Gravity" id="hero-img">
+        </div>
+    </section>
+
+    <!-- 🧊 Specs Panel -->
+    <div class="specs-panel">
+        <div class="spec-item">
+            <h4>Purity Matrix</h4>
+            <p>99.9% Clean Label</p>
+        </div>
+        <div class="spec-item">
+            <h4>Bio-Availability</h4>
+            <p>Enhanced Intake</p>
+        </div>
+        <div class="spec-item">
+            <h4>Formulation</h4>
+            <p>Advanced Protocol 2.0</p>
+        </div>
+    </div>
+
+    <main class="products-section" id="shop">
+        <div class="section-title">
+            <p>// DATA_FETCH: PRODUCTS_SYNCED</p>
+            <h2>Elite Inventory</h2>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Products will be injected here -->
+            <div class="product-card">
+                <div class="product-img-box">
+                    <div class="skeleton" style="width: 100%; height: 100%;"></div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-img-box">
+                    <div class="skeleton" style="width: 100%; height: 100%;"></div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-img-box">
+                    <div class="skeleton" style="width: 100%; height: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="padding: 100px 5%; border-top: 1px solid var(--glass-border); text-align: center;">
+        <div class="logo">Green<span>Bulk</span></div>
+        <p style="color: var(--text-dim); margin: 20px 0;">© 2026. GREENBULK NUTRITION. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script>
+        // ─── Constants & State ─────────────────────────────────────────
+        const API_URL = 'http://localhost:5000/api';
+        
+        // ─── Loader Logic ─────────────────────────────────────────────
+        const loaderMessages = [
+            "> SYNCING_API_CORE...",
+            "> LOADING_ASSETS...",
+            "> CALIBRATING_SYSTEM...",
+            "> SYSTEM_READY."
+        ];
+
+        let msgIdx = 0;
+        const msgEl = document.getElementById('loader-status');
+        const barEl = document.getElementById('loader-bar');
+
+        const loaderInterval = setInterval(() => {
+            if (msgIdx < loaderMessages.length) {
+                msgEl.innerText = loaderMessages[msgIdx];
+                barEl.style.width = ((msgIdx + 1) / loaderMessages.length) * 100 + '%';
+                msgIdx++;
+            } else {
+                clearInterval(loaderInterval);
+                gsap.to("#gravity-loader", {
+                    opacity: 0,
+                    duration: 1,
+                    onComplete: () => {
+                        document.getElementById('gravity-loader').style.display = 'none';
+                        startHeroAnimations();
+                    }
+                });
+            }
+        }, 500);
+
+        // ─── Hero Animations ──────────────────────────────────────────
+        function startHeroAnimations() {
+            const tl = gsap.timeline();
+            tl.to(".reveal span", {
+                y: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power4.out"
+            })
+            .from(".hero-description", {
+                opacity: 0,
+                x: -30,
+                duration: 0.8
+            }, "-=0.5")
+            .from(".hero-actions", {
+                opacity: 0,
+                y: 20,
+                duration: 0.6
+            }, "-=0.3")
+            .from(".hero-visual img", {
+                opacity: 0,
+                scale: 0.8,
+                duration: 1.5,
+                ease: "expo.out"
+            }, "-=1");
+
+            // Scroll trigger for product grid
+            gsap.from(".product-card", {
+                scrollTrigger: {
+                    trigger: "#shop",
+                    start: "top 80%"
+                },
+                opacity: 0,
+                y: 50,
+                stagger: 0.1,
+                duration: 1,
+                ease: "power2.out"
+            });
+        }
+
+        // ─── API Integration ──────────────────────────────────────────
+        async function fetchProducts() {
+            try {
+                const res = await fetch(`${API_URL}/products`);
+                const data = await res.json();
+                if (data.success) {
+                    renderProducts(data.data.products || data.data);
+                }
+            } catch (err) {
+                console.error("Failed to fetch products:", err);
+                document.getElementById('productGrid').innerHTML = '<p style="color: #ff4444; font-family: monospace;">// ERROR: API_CONNECTION_FAILED</p>';
+            }
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="${p.main_image}" alt="${p.name}">
+                    </div>
+                    <div class="product-info">
+                        <p style="color: var(--primary); font-family: monospace; font-size: 0.7rem; margin-bottom: 5px;">// ${p.category_slug.toUpperCase()}</p>
+                        <h3>${p.name}</h3>
+                        <div class="product-footer">
+                            <span class="price">₹${p.price.toLocaleString()}</span>
+                            <a href="#" class="gravity-btn" style="padding: 0.6rem 1.2rem; font-size: 0.7rem;">Order_Init</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ─── Navbar Scroll Effect ─────────────────────────────────────
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', fetchProducts);
+    </script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile – GreenBulk Nutrition</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .avatar-upload { position: relative; width: 90px; height: 90px; margin: 0 auto 20px; }
+    .avatar-circle { width: 90px; height: 90px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 700; }
+    .avatar-edit { position: absolute; bottom: 0; right: 0; width: 28px; height: 28px; background: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.7rem; cursor: pointer; border: 2px solid white; }
+    .address-card { border: 1.5px solid var(--gray-200); border-radius: var(--border-radius-lg); padding: 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; transition: var(--transition); }
+    .address-card:hover { border-color: var(--primary); }
+    .address-card.default { border-color: var(--primary); background: var(--primary-light); }
+  </style>
+</head>
+<body>
+<div id="page-loader"><div class="loader-ring"></div></div>
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-brand"><div class="brand-icon"><i class="fas fa-leaf"></i></div> GreenBulk</a>
+    <div class="navbar-actions">
+      <a href="../cart.html" class="icon-btn" style="position:relative"><i class="fas fa-shopping-cart"></i><span class="cart-count" style="display:none">0</span></a>
+      <button onclick="Auth.logout()" class="btn btn-outline btn-sm">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<section class="section-padding">
+  <div class="container">
+    <div class="panel-layout">
+      <aside class="panel-sidebar">
+        <div class="panel-profile">
+          <div class="panel-avatar" id="user-avatar">U</div>
+          <div class="panel-name" id="user-name">User</div>
+          <div class="panel-email" id="user-email"></div>
+        </div>
+        <nav class="panel-nav">
+          <a href="dashboard.html" class="panel-nav-link"><i class="fas fa-home"></i> Dashboard</a>
+          <a href="orders.html" class="panel-nav-link"><i class="fas fa-box"></i> My Orders</a>
+          <a href="wishlist.html" class="panel-nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+          <a href="profile.html" class="panel-nav-link active"><i class="fas fa-user-edit"></i> Profile Settings</a>
+          <a href="../shop.html" class="panel-nav-link"><i class="fas fa-shopping-bag"></i> Browse Products</a>
+          <hr style="border:none;border-top:1px solid var(--gray-200);margin:10px 0;" />
+          <button onclick="Auth.logout()" class="panel-nav-link" style="width:100%;text-align:left;background:none;border:none;color:var(--danger);cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </nav>
+      </aside>
+
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Personal Info -->
+        <div class="panel-content">
+          <div class="panel-header">
+            <h2>Profile Settings</h2>
+          </div>
+          <div style="text-align:center;margin-bottom:24px;">
+            <div class="avatar-upload">
+              <div class="avatar-circle" id="profile-avatar">U</div>
+              <label class="avatar-edit" for="avatar-input"><i class="fas fa-camera"></i></label>
+              <input type="file" id="avatar-input" accept="image/*" style="display:none;" />
+            </div>
+          </div>
+          <div id="profile-alert"></div>
+          <form id="profile-form">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-control" id="p-fname" /></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-control" id="p-lname" /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-control" id="p-email" /></div>
+            <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" class="form-control" id="p-phone" /></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" class="form-control" id="p-dob" /></div>
+              <div class="form-group"><label class="form-label">Gender</label>
+                <select class="form-control form-select" id="p-gender">
+                  <option>Male</option><option>Female</option><option>Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+
+        <!-- Change Password -->
+        <div class="panel-content">
+          <div class="panel-header"><h2>Change Password</h2></div>
+          <div id="pass-alert"></div>
+          <form id="password-form">
+            <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-control" id="p-old-pass" /></div>
+            <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-control" id="p-new-pass" /></div>
+            <div class="form-group"><label class="form-label">Confirm New Password</label><input type="password" class="form-control" id="p-confirm-pass" /></div>
+            <button type="submit" class="btn btn-primary">Update Password</button>
+          </form>
+        </div>
+
+        <!-- Saved Addresses -->
+        <div class="panel-content">
+          <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2>Saved Addresses</h2>
+            <button class="btn btn-outline btn-sm" onclick="showToast('Address form coming soon')"><i class="fas fa-plus"></i> Add Address</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="address-card default">
+              <div>
+                <div class="badge badge-green mb-1">Default</div>
+                <div style="font-weight:700;">Home</div>
+                <div style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">Flat 4B, Sunrise Apts, Andheri West, Mumbai – 400058, Maharashtra</div>
+                <div style="font-size:0.88rem;color:var(--text-muted);">📞 +91 98765 43210</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="table-btn table-btn-edit" onclick="showToast('Edit address')"><i class="fas fa-edit"></i></button>
+                <button class="table-btn table-btn-delete" onclick="showToast('Address deleted','error')"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="address-card">
+              <div>
+                <div style="font-weight:700;">Office</div>
+                <div style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">3rd Floor, Tech Hub, BKC, Bandra East, Mumbai – 400051</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="table-btn table-btn-edit" onclick="showToast('Edit address')"><i class="fas fa-edit"></i></button>
+                <button class="table-btn table-btn-delete" onclick="showToast('Address deleted','error')"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="../js/main.js"></script>
+<script>
+if (!Auth.isLoggedIn()) window.location.href = '../login.html';
+const user = Auth.getUser();
+if (user) {
+  const parts = (user.name || '').split(' ');
+  document.getElementById('user-avatar').textContent = user.name?.[0] || 'U';
+  document.getElementById('profile-avatar').textContent = user.name?.[0] || 'U';
+  document.getElementById('user-name').textContent = user.name;
+  document.getElementById('user-email').textContent = user.email;
+  document.getElementById('p-fname').value = parts[0] || '';
+  document.getElementById('p-lname').value = parts.slice(1).join(' ') || '';
+  document.getElementById('p-email').value = user.email || '';
+}
+
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; btn.disabled = true;
+  await new Promise(r => setTimeout(r, 800));
+  const updated = { ...user, name: document.getElementById('p-fname').value + ' ' + document.getElementById('p-lname').value, email: document.getElementById('p-email').value };
+  localStorage.setItem('gb_user', JSON.stringify(updated));
+  document.getElementById('profile-alert').innerHTML = '<div class="alert alert-success">Profile updated successfully!</div>';
+  btn.innerHTML = 'Save Changes'; btn.disabled = false;
+});
+
+document.getElementById('password-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const np = document.getElementById('p-new-pass').value;
+  const cp = document.getElementById('p-confirm-pass').value;
+  if (np !== cp) { document.getElementById('pass-alert').innerHTML = '<div class="alert alert-danger">Passwords do not match.</div>'; return; }
+  const btn = e.target.querySelector('button'); btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; btn.disabled = true;
+  await new Promise(r => setTimeout(r, 800));
+  document.getElementById('pass-alert').innerHTML = '<div class="alert alert-success">Password updated successfully!</div>';
+  e.target.reset(); btn.innerHTML = 'Update Password'; btn.disabled = false;
+});
+</script>
+</body>
+</html>

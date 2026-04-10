@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users – Admin | GreenBulk</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>body{background:#F0F4F0;} .user-avatar-sm{width:36px;height:36px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0;}</style>
+</head>
+<body>
+<div id="page-loader"><div class="loader-ring"></div></div>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-header"><div class="admin-brand"><div class="admin-brand-icon"><i class="fas fa-leaf"></i></div><div class="admin-brand-name">GreenBulk</div></div></div>
+    <nav class="admin-nav">
+      <div class="admin-nav-section">Main</div>
+      <a href="dashboard.html" class="admin-nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="analytics.html" class="admin-nav-link"><i class="fas fa-chart-line"></i> Analytics</a>
+      <div class="admin-nav-section">Catalogue</div>
+      <a href="products.html" class="admin-nav-link"><i class="fas fa-box-open"></i> Products</a>
+      <a href="add-product.html" class="admin-nav-link"><i class="fas fa-plus-circle"></i> Add Product</a>
+      <div class="admin-nav-section">Operations</div>
+      <a href="orders.html" class="admin-nav-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <a href="users.html" class="admin-nav-link active"><i class="fas fa-users"></i> Users</a>
+      <div class="admin-nav-section">Account</div>
+      <a href="../index.html" class="admin-nav-link"><i class="fas fa-external-link-alt"></i> View Site</a>
+      <button onclick="Auth.logout()" class="admin-nav-link" style="width:100%;text-align:left;background:none;border:none;color:rgba(244,67,54,0.8);cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="font-weight:600;">User Management</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="search-bar"><i class="fas fa-search"></i><input id="user-search" placeholder="Search name or email..." oninput="filterUsers()" /></div>
+        <button class="btn btn-outline btn-sm" onclick="exportUsers()"><i class="fas fa-download"></i> Export</button>
+      </div>
+    </div>
+
+    <div class="admin-page">
+      <div class="admin-stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+        <div class="admin-stat-card"><div class="admin-stat-info"><div class="label">Total Users</div><div class="value" style="color:var(--primary-dark)">3,842</div></div><div class="admin-stat-icon green"><i class="fas fa-users"></i></div></div>
+        <div class="admin-stat-card"><div class="admin-stat-info"><div class="label">New This Month</div><div class="value" style="color:#1976D2">240</div></div><div class="admin-stat-icon blue"><i class="fas fa-user-plus"></i></div></div>
+        <div class="admin-stat-card"><div class="admin-stat-info"><div class="label">Admins</div><div class="value" style="color:#7B1FA2">3</div></div><div class="admin-stat-icon purple"><i class="fas fa-user-shield"></i></div></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+        <select id="role-filter" class="sort-select" onchange="filterUsers()">
+          <option value="">All Roles</option>
+          <option value="user">Users</option>
+          <option value="admin">Admins</option>
+        </select>
+        <select id="sort-users" class="sort-select" onchange="filterUsers()">
+          <option value="newest">Newest First</option>
+          <option value="orders">Most Orders</option>
+          <option value="spent">Highest Spent</option>
+        </select>
+      </div>
+
+      <div style="background:white;border-radius:var(--border-radius-lg);box-shadow:var(--shadow-card);overflow:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>User</th><th>Email</th><th>Phone</th><th>Role</th><th>Orders</th><th>Total Spent</th><th>Joined</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+if (!Auth.isAdmin()) window.location.href = '../login.html';
+
+const USERS = [
+  { id:1, name:'Rahul Kumar', email:'rahul@ex.com', phone:'+91 98765 43210', role:'user', orders:12, spent:28764, joined:'Jan 2024' },
+  { id:2, name:'Priya Sharma', email:'priya@ex.com', phone:'+91 87654 32109', role:'user', orders:8, spent:18932, joined:'Mar 2024' },
+  { id:3, name:'Admin User', email:'admin@greenbulk.in', phone:'+91 11111 11111', role:'admin', orders:0, spent:0, joined:'Jan 2019' },
+  { id:4, name:'Amit Joshi', email:'amit@ex.com', phone:'+91 76543 21098', role:'user', orders:5, spent:12490, joined:'Jun 2024' },
+  { id:5, name:'Sneha Patel', email:'sneha@ex.com', phone:'+91 65432 10987', role:'user', orders:3, spent:7197, joined:'Sep 2024' },
+  { id:6, name:'Vikram Singh', email:'vikram@ex.com', phone:'+91 54321 09876', role:'user', orders:18, spent:43890, joined:'Nov 2023' },
+  { id:7, name:'Meera Nair', email:'meera@ex.com', phone:'+91 43210 98765', role:'user', orders:2, spent:3398, joined:'Feb 2025' }
+];
+
+let allUsers = [...USERS];
+
+function renderUsers(list) {
+  document.getElementById('users-tbody').innerHTML = list.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="user-avatar-sm">${u.name[0]}</div>
+          <div style="font-weight:600;">${u.name}</div>
+        </div>
+      </td>
+      <td style="color:var(--text-muted);font-size:0.88rem;">${u.email}</td>
+      <td style="font-size:0.88rem;">${u.phone}</td>
+      <td>
+        <span class="badge ${u.role==='admin'?'':'badge-green'}" style="${u.role==='admin'?'background:#F3E5F5;color:#7B1FA2;':''}">
+          ${u.role==='admin'?'👑 Admin':'User'}
+        </span>
+      </td>
+      <td style="font-weight:600;">${u.orders}</td>
+      <td style="font-weight:700;color:var(--primary-dark);">₹${u.spent.toLocaleString()}</td>
+      <td style="font-size:0.85rem;color:var(--text-muted);">${u.joined}</td>
+      <td>
+        <div class="table-actions">
+          <button class="table-btn table-btn-edit" title="View Profile" onclick="viewUser(${u.id})"><i class="fas fa-eye"></i></button>
+          <button class="table-btn" style="background:#FFF3E0;color:#E65100;" title="${u.role==='admin'?'Revoke Admin':'Make Admin'}" onclick="toggleRole(${u.id})"><i class="fas fa-user-shield"></i></button>
+          <button class="table-btn table-btn-delete" title="Delete" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterUsers() {
+  const q = document.getElementById('user-search').value.toLowerCase();
+  const role = document.getElementById('role-filter').value;
+  const sort = document.getElementById('sort-users').value;
+  let list = USERS.filter(u => {
+    const matchQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+    const matchRole = !role || u.role === role;
+    return matchQ && matchRole;
+  });
+  if (sort === 'orders') list.sort((a,b) => b.orders - a.orders);
+  else if (sort === 'spent') list.sort((a,b) => b.spent - a.spent);
+  renderUsers(list);
+}
+
+function viewUser(id) {
+  const u = USERS.find(u => u.id === id);
+  showToast(`Viewing profile: ${u.name}`, 'info');
+}
+function toggleRole(id) {
+  const u = USERS.find(u => u.id === id);
+  u.role = u.role === 'admin' ? 'user' : 'admin';
+  showToast(`${u.name} is now ${u.role === 'admin' ? 'an Admin' : 'a User'}`);
+  filterUsers();
+}
+function deleteUser(id) {
+  if (confirm('Delete this user account?')) {
+    const idx = USERS.findIndex(u => u.id === id);
+    USERS.splice(idx, 1);
+    filterUsers();
+    showToast('User deleted', 'error');
+  }
+}
+function exportUsers() { showToast('Users exported as CSV!'); }
+
+renderUsers(USERS);
+</script>
+</body>
+</html>

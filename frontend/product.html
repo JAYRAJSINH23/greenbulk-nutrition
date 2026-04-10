@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | GreenBulk Nutrition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+    <nav id="navbar" class="scrolled">
+        <div class="logo">Green<span>Bulk</span></div>
+        <div style="display: flex; gap: 30px; align-items: center;">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="shop.html" class="nav-link">Shop</a>
+            <a href="cart.html" class="nav-link">Cart</a>
+        </div>
+    </nav>
+
+    <main class="section-padding" style="margin-top: 50px;">
+        <div class="container" id="product-content">
+            <!-- Rendered by JS -->
+            <p style="color: var(--primary);">// INITIALIZING_RECOVERY_PROTOCOL...</p>
+        </div>
+    </main>
+
+    <footer style="padding: 100px 5%; border-top: 1px solid var(--glass-border); text-align: center;">
+        <div class="logo">Green<span>Bulk</span></div>
+        <p style="color: var(--text-dim); margin: 20px 0;">© 2026. GREENBULK NUTRITION. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+
+        async function loadProduct() {
+            const container = document.getElementById('product-content');
+            if (!productId) {
+                container.innerHTML = '<h2>// ERROR: PRODUCT_ID_MISSING</h2>';
+                return;
+            }
+
+            try {
+                const data = await apiCall('/products');
+                // Since our current mock API returns all products, we find the one we need
+                // REAL IMPLEMENTATION should be /products/<id> or similar
+                const products = data.data.products || data.data;
+                const product = products.find(p => p.id == productId);
+
+                if (!product) {
+                    container.innerHTML = '<h2>// ERROR: PRODUCT_NOT_FOUND</h2>';
+                    return;
+                }
+
+                renderProduct(product);
+            } catch (err) {
+                container.innerHTML = '<h2>// ERROR: DATA_ACCESS_DENIED</h2>';
+            }
+        }
+
+        function renderProduct(p) {
+            const container = document.getElementById('product-content');
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;">
+                    <div class="product-gallery">
+                        <div style="background: #000; border: 1px solid var(--glass-border); padding: 50px; text-align: center;">
+                            <img src="${p.main_image}" alt="${p.name}" style="max-width: 100%; max-height: 500px; object-fit: contain;">
+                        </div>
+                    </div>
+                    <div class="product-details">
+                        <p style="color: var(--primary); font-family: monospace; font-size: 0.8rem; margin-bottom: 10px;">// CATEGORY: ${p.category_slug.toUpperCase()}</p>
+                        <h1 style="font-size: 3.5rem; font-weight: 900; margin-bottom: 20px; line-height: 1.1;">${p.name}</h1>
+                        <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 30px;">
+                            <span style="font-size: 2rem; font-weight: 800; color: var(--primary);">₹${p.price.toLocaleString()}</span>
+                            <span style="text-decoration: line-through; color: var(--text-dim);">₹${p.original_price.toLocaleString()}</span>
+                        </div>
+                        <p style="color: var(--text-dim); line-height: 1.8; margin-bottom: 40px; font-size: 1.1rem;">
+                            ${p.description || 'GreenBulk Elite series represents the absolute pinnacle of sports nutrition. Formulated with zero fillers and maximum bioavailability.'}
+                        </p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 40px;">
+                            <div style="padding: 20px; border: 1px solid var(--glass-border); background: var(--bg-card);">
+                                <h4 style="color: var(--primary); font-size: 0.7rem; text-transform: uppercase;">Servings</h4>
+                                <p style="font-weight: 700;">60 Scoops</p>
+                            </div>
+                            <div style="padding: 20px; border: 1px solid var(--glass-border); background: var(--bg-card);">
+                                <h4 style="color: var(--primary); font-size: 0.7rem; text-transform: uppercase;">Purity</h4>
+                                <p style="font-weight: 700;">Lab-Tested</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 20px;">
+                            <button class="btn-elite" style="flex: 1;" onclick="addToCart(${p.id}, '${p.name}', ${p.price}, '${p.main_image}')">Sync_To_Cart</button>
+                            <button class="btn-elite" style="background: none; border: 1px solid var(--primary); color: var(--primary);">Wishlist</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addToCart(id, name, price, image) {
+            Cart.add({ id, name, price, image, variant: 'Default_Protocol' });
+            showToast('Synchronized with local storage.');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProduct);
+    </script>
+</body>
+</html>

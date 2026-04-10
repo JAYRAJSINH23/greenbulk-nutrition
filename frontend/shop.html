@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenBulk Nutrition | Shop Elite Inventory</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+    <nav id="navbar" class="scrolled">
+        <div class="logo">Green<span>Bulk</span></div>
+        <div style="display: flex; gap: 30px; align-items: center;">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="shop.html" class="nav-link active">Shop</a>
+            <a href="about.html" class="nav-link">About</a>
+            <div style="position: relative;">
+                <i class="fa-solid fa-cart-shopping" style="color: var(--primary); font-size: 1.2rem;"></i>
+                <span class="cart-count" style="position: absolute; top: -10px; right: -10px; background: white; color: black; font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 50%;">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="page-header" style="height: 40vh; display: flex; align-items: center; padding: 0 5%; background: #080808; border-bottom: 1px solid var(--glass-border);">
+        <div class="header-content">
+            <p style="color: var(--primary); font-family: monospace;">// DATA_BROWSE: CATALOG_SYNCED</p>
+            <h1 style="font-size: 4rem; font-weight: 900;">Elite Shop</h1>
+        </div>
+    </header>
+
+    <main class="products-section">
+        <div class="shop-controls" style="margin-bottom: 50px; display: flex; justify-content: space-between; align-items: center;">
+            <div class="filters">
+                <button class="filter-tag active" data-cat="all">All</button>
+                <button class="filter-tag" data-cat="whey">Whey</button>
+                <button class="filter-tag" data-cat="creatine">Creatine</button>
+                <button class="filter-tag" data-cat="preworkout">Pre-Workout</button>
+            </div>
+            <select id="sort-select" style="background: black; color: white; border: 1px solid var(--glass-border); padding: 10px;">
+                <option value="popular">Most Popular</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+            </select>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Products injected here -->
+        </div>
+    </main>
+
+    <footer style="padding: 100px 5%; border-top: 1px solid var(--glass-border); text-align: center;">
+        <div class="logo">Green<span>Bulk</span></div>
+        <p style="color: var(--text-dim); margin: 20px 0;">© 2026. GREENBULK NUTRITION. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        async function loadShop() {
+            const grid = document.getElementById('productGrid');
+            try {
+                const data = await apiCall('/products');
+                renderShop(data.data.products || data.data);
+            } catch (err) {
+                grid.innerHTML = '<p style="color:#ff4444">// ERROR: DATA_FETCH_FAILED</p>';
+            }
+        }
+
+        function renderShop(products) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="${p.main_image}" alt="${p.name}">
+                    </div>
+                    <div class="product-info">
+                        <p style="color: var(--primary); font-family: monospace; font-size: 0.7rem; margin-bottom: 5px;">// ${p.category_slug.toUpperCase()}</p>
+                        <h3>${p.name}</h3>
+                        <div class="product-footer">
+                            <span class="price">₹${p.price.toLocaleString()}</span>
+                            <a href="product.html?id=${p.id}" class="btn-elite" style="padding: 0.6rem 1.2rem; font-size: 0.7rem;">View_Details</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadShop);
+    </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart | GreenBulk Nutrition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav id="navbar" class="scrolled">
+        <div class="logo">Green<span>Bulk</span></div>
+        <div style="display: flex; gap: 30px; align-items: center;">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="shop.html" class="nav-link">Shop</a>
+            <a href="cart.html" class="nav-link active">Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </nav>
+
+    <header class="page-header" style="height: 30vh; display: flex; align-items: center; padding: 0 5%; background: #080808; border-bottom: 1px solid var(--glass-border);">
+        <div class="header-content">
+            <p style="color: var(--primary); font-family: monospace;">// SESSION_CART: STAGED_FOR_DEPLOYMENT</p>
+            <h1 style="font-size: 3rem; font-weight: 900;">Shopping Cart</h1>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container" id="cart-wrapper">
+            <!-- Rendered by JS -->
+        </div>
+    </main>
+
+    <footer style="padding: 100px 5%; border-top: 1px solid var(--glass-border); text-align: center;">
+        <div class="logo">Green<span>Bulk</span></div>
+        <p style="color: var(--text-dim); margin: 20px 0;">© 2026. GREENBULK NUTRITION. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        function renderCartPage() {
+            const wrapper = document.getElementById('cart-wrapper');
+            const items = Cart.items;
+
+            if (items.length === 0) {
+                wrapper.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🛒</div>
+                        <h2 style="font-size: 2rem; margin-bottom: 20px;">Cart_Empty</h2>
+                        <a href="shop.html" class="btn-elite">Initiate_Shopping</a>
+                    </div>`;
+                return;
+            }
+
+            const subtotal = Cart.getTotal();
+            
+            wrapper.innerHTML = `
+                <div class="cart-layout">
+                    <div class="cart-table">
+                        ${items.map(item => `
+                            <div class="cart-row">
+                                <img class="cart-img" src="${item.image}" alt="${item.name}">
+                                <div>
+                                    <h3 style="font-size: 1rem; margin-bottom: 5px;">${item.name}</h3>
+                                    <p style="font-size: 0.7rem; color: var(--primary); font-family: monospace;">// ${item.variant}</p>
+                                </div>
+                                <div style="font-weight: 800; color: var(--primary);">₹${item.price.toLocaleString()}</div>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <button class="btn-elite" style="padding: 5px 12px;" onclick="Cart.update('${item.id}','${item.variant}', ${item.qty - 1}); renderCartPage();">-</button>
+                                    <span>${item.qty}</span>
+                                    <button class="btn-elite" style="padding: 5px 12px;" onclick="Cart.update('${item.id}','${item.variant}', ${item.qty + 1}); renderCartPage();">+</button>
+                                </div>
+                                <button onclick="Cart.remove('${item.id}','${item.variant}'); renderCartPage();" style="background: none; border: none; color: #ff4444; cursor: pointer;">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="cart-summary-box">
+                        <h2 style="font-size: 1.5rem; margin-bottom: 30px;">Order_Summary</h2>
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>₹${subtotal.toLocaleString()}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span style="color: var(--primary);">FREE</span>
+                        </div>
+                        <div class="summary-total">
+                            <span>Total</span>
+                            <span>₹${subtotal.toLocaleString()}</span>
+                        </div>
+                        <a href="checkout.html" class="btn-elite" style="width: 100%; display: block; text-align: center; margin-top: 30px;">Confirm_Auth & Pay</a>
+                    </div>
+                </div>`;
+            
+            document.getElementById('cart-count').innerText = items.reduce((a, b) => a + b.qty, 0);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCartPage);
+    </script>
+</body>
+</html>

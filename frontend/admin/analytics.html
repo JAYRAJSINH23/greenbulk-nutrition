@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics – Admin | GreenBulk</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>body{background:#F0F4F0;} .kpi-change{font-size:0.78rem;margin-top:4px;} .kpi-up{color:var(--primary);} .kpi-down{color:var(--danger);}</style>
+</head>
+<body>
+<div id="page-loader"><div class="loader-ring"></div></div>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-header"><div class="admin-brand"><div class="admin-brand-icon"><i class="fas fa-leaf"></i></div><div class="admin-brand-name">GreenBulk</div></div></div>
+    <nav class="admin-nav">
+      <div class="admin-nav-section">Main</div>
+      <a href="dashboard.html" class="admin-nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="analytics.html" class="admin-nav-link active"><i class="fas fa-chart-line"></i> Analytics</a>
+      <div class="admin-nav-section">Catalogue</div>
+      <a href="products.html" class="admin-nav-link"><i class="fas fa-box-open"></i> Products</a>
+      <a href="add-product.html" class="admin-nav-link"><i class="fas fa-plus-circle"></i> Add Product</a>
+      <div class="admin-nav-section">Operations</div>
+      <a href="orders.html" class="admin-nav-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <a href="users.html" class="admin-nav-link"><i class="fas fa-users"></i> Users</a>
+      <div class="admin-nav-section">Account</div>
+      <a href="../index.html" class="admin-nav-link"><i class="fas fa-external-link-alt"></i> View Site</a>
+      <button onclick="Auth.logout()" class="admin-nav-link" style="width:100%;text-align:left;background:none;border:none;color:rgba(244,67,54,0.8);cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="font-weight:600;">Analytics</div>
+      <div style="display:flex;gap:10px;">
+        <select class="sort-select" id="period-select" onchange="updateCharts()">
+          <option value="7">Last 7 Days</option>
+          <option value="30" selected>Last 30 Days</option>
+          <option value="90">Last 3 Months</option>
+          <option value="365">Last Year</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="showToast('Report exported!')"><i class="fas fa-download"></i> Export Report</button>
+      </div>
+    </div>
+
+    <div class="admin-page">
+      <div class="admin-page-title">Analytics Overview</div>
+
+      <!-- KPI Cards -->
+      <div class="admin-stats">
+        <div class="admin-stat-card fade-in">
+          <div class="admin-stat-info"><div class="label">Revenue</div><div class="value" style="color:var(--primary-dark)">₹2,00,390</div><div class="kpi-change kpi-up"><i class="fas fa-arrow-up"></i> +18.4% vs last period</div></div>
+          <div class="admin-stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+        </div>
+        <div class="admin-stat-card fade-in">
+          <div class="admin-stat-info"><div class="label">Orders</div><div class="value" style="color:#1976D2">342</div><div class="kpi-change kpi-up"><i class="fas fa-arrow-up"></i> +12.1%</div></div>
+          <div class="admin-stat-icon blue"><i class="fas fa-shopping-bag"></i></div>
+        </div>
+        <div class="admin-stat-card fade-in">
+          <div class="admin-stat-info"><div class="label">Avg Order Value</div><div class="value" style="color:#F57C00">₹586</div><div class="kpi-change kpi-up"><i class="fas fa-arrow-up"></i> +5.6%</div></div>
+          <div class="admin-stat-icon orange"><i class="fas fa-chart-bar"></i></div>
+        </div>
+        <div class="admin-stat-card fade-in">
+          <div class="admin-stat-info"><div class="label">Conversion Rate</div><div class="value" style="color:#7B1FA2">3.8%</div><div class="kpi-change kpi-down"><i class="fas fa-arrow-down"></i> -0.3%</div></div>
+          <div class="admin-stat-icon purple"><i class="fas fa-percentage"></i></div>
+        </div>
+      </div>
+
+      <!-- Revenue & Orders Charts -->
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:24px;">
+        <div class="chart-card fade-in">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="font-weight:700;">Revenue vs Orders</div>
+            <div style="display:flex;gap:12px;font-size:0.8rem;">
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--primary);border-radius:3px;display:inline-block;"></span> Revenue</span>
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:#1976D2;border-radius:3px;display:inline-block;"></span> Orders</span>
+            </div>
+          </div>
+          <canvas id="revenueOrdersChart" height="220"></canvas>
+        </div>
+        <div class="chart-card fade-in">
+          <div style="font-weight:700;margin-bottom:16px;">Traffic Sources</div>
+          <canvas id="trafficChart" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- Category & User Growth -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+        <div class="chart-card fade-in">
+          <div style="font-weight:700;margin-bottom:16px;">Sales by Category</div>
+          <canvas id="catBarChart" height="240"></canvas>
+        </div>
+        <div class="chart-card fade-in">
+          <div style="font-weight:700;margin-bottom:16px;">New User Registrations</div>
+          <canvas id="userGrowthChart" height="240"></canvas>
+        </div>
+      </div>
+
+      <!-- Top Products Table -->
+      <div class="chart-card fade-in">
+        <div style="font-weight:700;margin-bottom:16px;">🏆 Top Selling Products</div>
+        <table class="data-table">
+          <thead><tr><th>Rank</th><th>Product</th><th>Category</th><th>Units Sold</th><th>Revenue</th><th>Growth</th></tr></thead>
+          <tbody>
+            <tr><td>🥇</td><td>Creatine Monohydrate Pure</td><td><span class="badge badge-green">Creatine</span></td><td>2,104</td><td>₹16,81,096</td><td style="color:var(--primary)">+24% ↑</td></tr>
+            <tr><td>🥈</td><td>Whey Gold Protein – Chocolate</td><td><span class="badge badge-green">Whey</span></td><td>1,248</td><td>₹28,68,552</td><td style="color:var(--primary)">+18% ↑</td></tr>
+            <tr><td>🥉</td><td>Multivitamin Elite – 120 Tabs</td><td><span class="badge badge-green">Vitamins</span></td><td>987</td><td>₹5,91,213</td><td style="color:var(--primary)">+31% ↑</td></tr>
+            <tr><td>4</td><td>Pre-Workout Extreme Burst</td><td><span class="badge badge-green">Pre-Workout</span></td><td>892</td><td>₹15,15,308</td><td style="color:var(--primary)">+15% ↑</td></tr>
+            <tr><td>5</td><td>BCAA Tropical Blast</td><td><span class="badge badge-green">BCAA</span></td><td>456</td><td>₹5,92,344</td><td style="color:var(--danger)">-3% ↓</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+if (!Auth.isAdmin()) window.location.href = '../login.html';
+
+const months = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
+
+let charts = {};
+
+function updateCharts() {
+  Object.values(charts).forEach(c => c.destroy());
+
+  // Revenue & Orders combo
+  charts.revenueOrders = new Chart(document.getElementById('revenueOrdersChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Revenue (₹)', data: [95000, 142000, 108000, 135000, 162000, 200390], backgroundColor: 'rgba(76,175,80,0.15)', borderColor: '#4CAF50', borderWidth: 2, type: 'line', fill: true, tension: 0.4, yAxisID: 'y' },
+        { label: 'Orders', data: [148, 218, 176, 226, 274, 342], backgroundColor: 'rgba(25,118,210,0.7)', borderRadius: 6, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { type: 'linear', position: 'left', ticks: { callback: v => '₹' + (v/1000).toFixed(0) + 'K' }, grid: { color: '#f0f0f0' } },
+        y1: { type: 'linear', position: 'right', grid: { display: false } }
+      },
+      plugins: { legend: { display: true, position: 'top' } }
+    }
+  });
+
+  // Traffic Pie
+  charts.traffic = new Chart(document.getElementById('trafficChart'), {
+    type: 'pie',
+    data: {
+      labels: ['Organic', 'Social', 'Direct', 'Email', 'Paid'],
+      datasets: [{ data: [38, 26, 18, 12, 6], backgroundColor: ['#4CAF50','#1976D2','#F57C00','#7B1FA2','#E53935'], borderWidth: 0 }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+  });
+
+  // Category Bar
+  charts.catBar = new Chart(document.getElementById('catBarChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Whey', 'Pre-WO', 'Mass', 'Creatine', 'BCAA', 'Vitamins'],
+      datasets: [{ label: 'Units Sold', data: [1248, 892, 634, 2104, 456, 987], backgroundColor: ['#4CAF50','#66BB6A','#81C784','#A5D6A7','#388E3C','#2E7D32'], borderRadius: 8 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#f0f0f0' } } } }
+  });
+
+  // User Growth
+  charts.userGrowth = new Chart(document.getElementById('userGrowthChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{ label: 'New Users', data: [182, 298, 210, 267, 320, 420], borderColor: '#7B1FA2', backgroundColor: 'rgba(123,31,162,0.08)', fill: true, tension: 0.4, borderWidth: 2.5, pointBackgroundColor: '#7B1FA2', pointRadius: 4 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#f0f0f0' } } } }
+  });
+}
+
+updateCharts();
+</script>
+</body>
+</html>
